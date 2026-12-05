@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>施設リハ連携アプリ</title>
+<style>
+:root{--bg:#fff;--card:#fff;--tx:#111827;--sub:#6b7280;--bd:#e5e7eb;--pri:#2563eb;--prt:#fff;--ok:#157a35;--okb:#c3efcf;--wn:#7a5500;--wnb:#ffe27a;--ng:#c62828;--ngb:#ffd6d6;--ph:#f3f4f6;--k1:#c62828;--k1b:#ffd6d6;--k2:#1558c0;--k2b:#cfe3ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b1f26;--tx:#f1f3f5;--sub:#9aa3af;--bd:#303743;--pri:#6ea0ff;--prt:#0b1020;--ok:#7ee09b;--okb:#17432a;--wn:#ffd966;--wnb:#5a4600;--ng:#ff8a8a;--ngb:#5a1f1f;--ph:#242a33;--k1:#ff9c9c;--k1b:#5e2020;--k2:#8db8ff;--k2b:#1a3a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b1f26;--tx:#f1f3f5;--sub:#9aa3af;--bd:#303743;--pri:#6ea0ff;--prt:#0b1020;--ok:#7ee09b;--okb:#17432a;--wn:#ffd966;--wnb:#5a4600;--ng:#ff8a8a;--ngb:#5a1f1f;--ph:#242a33;--k1:#ff9c9c;--k1b:#5e2020;--k2:#8db8ff;--k2b:#1a3a6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 96px}
+h1{font-size:20px;margin:6px 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:10px 2px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:14px}
+.tab.on{background:var(--pri);color:var(--prt);border-color:var(--pri);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;width:100%;text-align:left;color:var(--tx);display:block;font:inherit}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fac{font-weight:700}
+.meta{color:var(--sub);font-size:14px}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:700}
+.b0{background:var(--ph);color:var(--sub)}.b1{background:var(--okb);color:var(--ok)}.b2{background:var(--wnb);color:var(--wn)}.b3{background:#374151;color:#fff}
+.k1{background:var(--k1b);color:var(--k1)}.k2{background:var(--k2b);color:var(--k2)}.tk{background:var(--wnb);color:var(--wn)}
+.soon{box-shadow:0 0 0 3px var(--wnb)}
+.kc1{border-left:6px solid var(--k1)}.kc2{border-left:6px solid var(--k2)}
+h1{color:var(--pri)}
+.bub{max-width:82%;padding:8px 12px;border-radius:14px;margin:2px 0 6px;white-space:pre-wrap;word-break:break-word}
+.me{margin-left:auto;background:var(--pri);color:var(--prt)}.ot{background:var(--ph);color:var(--tx)}
+.bn{font-size:12px;color:var(--sub);margin-top:6px}#msgs{max-height:340px;overflow-y:auto;padding:4px 0;display:flex;flex-direction:column}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--pri);color:var(--prt);border:0;border-radius:99px;padding:14px 22px;font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.form{display:none}
+.form h2{font-size:18px;margin:6px 0 4px}
+.sec{font-size:14px;color:var(--tx);margin:20px 0 8px;font-weight:700;background:var(--ph);border-left:5px solid var(--pri);border-radius:6px;padding:7px 10px}
+label{display:block;font-size:14px;margin:10px 0 4px}
+.req::after{content:" 必須";color:var(--ng);font-size:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+textarea{min-height:70px}
+fieldset:disabled input,fieldset:disabled select,fieldset:disabled textarea,fieldset:disabled #kind button{opacity:1;color:var(--tx);-webkit-text-fill-color:var(--tx);background:var(--ph)}
+fieldset:disabled #kind button[data-k="介護"].on{background:var(--k1b);color:var(--k1);-webkit-text-fill-color:var(--k1)}fieldset:disabled #kind button[data-k="医療"].on{background:var(--k2b);color:var(--k2);-webkit-text-fill-color:var(--k2)}
+fieldset:disabled #tokPlus,fieldset:disabled #tokMinus{display:none}
+#wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#wdays button{padding:10px 0;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:15px}#wdays button.on,fieldset:disabled #wdays button.on{border-color:var(--pri);background:var(--pri);color:var(--prt);font-weight:700}
+fieldset:disabled #wdays button{opacity:1;color:var(--tx)}fieldset:disabled #wdays button.on{color:var(--prt)}
+.dayrow select,.dayrow input{margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#kind{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#kind button{padding:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:15px}#kind button.on{font-weight:700}#kind button[data-k="介護"].on{border-color:var(--k1);background:var(--k1b);color:var(--k1)}#kind button[data-k="医療"].on{border-color:var(--k2);background:var(--k2b);color:var(--k2)}
+.chk{display:flex;align-items:center;gap:8px}.chk input{width:auto}
+.seg button{padding:12px 2px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:13px}
+.seg button.on.s1{border-color:var(--ok);background:var(--okb);color:var(--ok);font-weight:700}
+.seg button.on.s2{border-color:var(--wn);background:var(--wnb);color:var(--wn);font-weight:700}
+.seg button.on.s3{border-color:#374151;background:#374151;color:#fff;font-weight:700}
+.btns{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;padding:14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px}
+.btn.p{background:var(--pri);color:var(--prt);border-color:var(--pri);font-weight:700}
+.btn.d{color:var(--ng)}
+.err{color:var(--ng);font-size:14px;margin-top:10px;min-height:20px}
+.note{font-size:13px;color:var(--sub);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="bar" style="display:none;color:var(--ng);background:var(--ngb);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px"></div>
+<div id="list">
+  <h1>施設リハ連携アプリ</h1>
+  
+  <div class="tabs">
+    <button class="tab on" data-f="all">すべて</button>
+    <button class="tab" data-f="0">未返信</button>
+    <button class="tab" data-f="1">返信済み</button>
+    <button class="tab" data-f="h">履歴</button>
+  </div>
+  <div id="items"></div>
+  <div class="note" style="text-align:center;margin-top:14px">特指示は終了日、通常は希望日から3日たつと「履歴」に移り、30日たつと自動で消えます</div>
+  <button class="fab" id="add">＋ 新規依頼</button>
+</div>
+
+<div class="form" id="form">
+  <h2 id="ftitle">新規依頼</h2>
+  <button type="button" class="btn" id="editBtn" style="display:none;width:100%;margin:8px 0 0">✏️ 依頼内容を編集する</button>
+  <fieldset id="reqf" style="border:0;padding:0;margin:0;min-width:0">
+  <div class="sec">依頼の内容</div>
+  <label class="req">利用者の部屋番号</label><input id="room" autocomplete="off" placeholder="例：203">
+  <label class="req">依頼内容</label><div id="kind"><button type="button" data-k="介護">介護</button><button type="button" data-k="医療">医療</button></div>
+  <label class="chk"><input type="checkbox" id="tok"> 特指示あり（なるべく早く入る）</label>
+  <div id="tokbox" style="display:none">
+    <label class="req">特指示の開始日</label><input type="date" id="tokStart">
+    <div class="note" id="tokEnd"></div>
+    <label>入ってほしい曜日（複数選べます）</label>
+    <div id="wdays"><button type="button" data-w="1">月</button><button type="button" data-w="2">火</button><button type="button" data-w="3">水</button><button type="button" data-w="4">木</button><button type="button" data-w="5">金</button><button type="button" data-w="6">土</button><button type="button" data-w="0">日</button></div>
+    <div class="btns" style="margin-top:10px"><button type="button" class="btn" id="tokMinus">－2週間</button><button type="button" class="btn" id="tokPlus">＋2週間 追加</button></div>
+  </div>
+  <label class="req">希望日</label><input type="date" id="date">
+  <label class="req">希望の時間</label>
+  <div class="two"><select id="st"></select><span>〜</span><select id="en"></select></div>
+  <label>留意点</label><textarea id="notes" placeholder="例：車いす、食事制限など"></textarea>
+  <label>担当ケアマネの居宅（事業所名）</label><input id="cmOffice" autocomplete="off">
+  <label>ケアマネの名前</label><input id="cmName" autocomplete="off">
+  <div class="note">個人情報のため、氏名は入れず部屋番号やイニシャルで書いてください。</div>
+  </fieldset>
+
+  <div id="rEdit" style="display:none">
+  <div id="rGen">
+  <div class="sec">対応の返事</div>
+  <div class="seg" id="vac">
+    <button type="button" class="s1" data-v="1">対応可能</button>
+    <button type="button" class="s2" data-v="2">調整すれば可能</button>
+    <button type="button" class="s3" data-v="3">対応不可</button>
+  </div>
+  <label>担当者名</label><input id="staff" autocomplete="off">
+  <label>メモ</label><textarea id="memo"></textarea>
+  </div>
+  <div id="tokRows" style="display:none"></div>
+  <div class="note" id="rNote">対応できるかを選ぶと「返信済み」になります。</div>
+  </div>
+  <div id="rView" style="display:none"><div class="sec">対応の返事</div><div id="rText"></div><div id="rDays" style="margin-top:6px"></div></div>
+  <div class="err" id="err"></div>
+  <div class="btns">
+    <button class="btn" id="cancel">戻る</button>
+    <button class="btn p" id="save">保存</button>
+  </div>
+  <div class="btns" id="delrow" style="display:none"><button class="btn d" id="del">この依頼を削除</button></div>
+  <div id="chat" style="display:none">
+    <div class="sec">やり取り</div>
+    <div id="msgs"></div>
+    <div id="nameRow" style="display:none"><label>お名前（最初に1回だけ）</label><div class="row" style="gap:8px"><input id="nameIn" placeholder="例：山田"><button type="button" class="btn" id="nameSave" style="flex:0 0 auto;padding:12px 16px">決定</button></div></div>
+    <div class="row" style="align-items:flex-end;gap:8px;margin-top:8px"><textarea id="msgIn" style="min-height:48px" placeholder="メッセージを入力"></textarea><button type="button" class="btn p" id="send" style="flex:0 0 auto;padding:12px 16px">送信</button></div>
+    <div class="err" id="cerr"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+var VL={0:"未返信",1:"対応可能",2:"調整すれば可能",3:"対応不可"};
+var db=null,all=[],rep={},msgs={},canReply=false,filter="all",cur=null,vac=0,delArmed=false;
+var $=function(i){return document.getElementById(i)};
+var kind="",tokN=1,editing=false,tokDays=[];
+var WD=["日","月","火","水","木","金","土"];
+var F=["room","date","notes","cmOffice","cmName"];
+function getV(r){var p=rep[r.id];return p?(p.vac||0):(r.vac||0)}
+
+(function(){var a="",b="";for(var m=540;m<=1080;m+=30){var t='<option value="'+m+'">'+tm(m)+'</option>';if(m<=1050)a+=t;if(m>=570)b+=t}$("st").innerHTML=a;$("en").innerHTML=b})();
+function nm(x){x=+x;return x<100?x*60:x}
+function tm(x){x=nm(x);return Math.floor(x/60)+":"+(x%60?"30":"00")}
+
+function show(w){if(w==="list")render();$("list").style.display=w==="list"?"block":"none";$("form").style.display=w==="form"?"block":"none";window.scrollTo(0,0)}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
+
+function render(){
+  var rows=all.filter(function(r){if(filter==="h")return isExp(r)&&expOf(r)>=cutoff(30);return !isExp(r)&&(filter==="all"||(filter==="0"?!getV(r):!!getV(r)))});
+  rows.sort(function(a,b){var x=getV(a)?1:0,y=getV(b)?1:0;if(x!==y)return x-y;return String(a.date).localeCompare(String(b.date))||a.st-b.st});
+  if(filter==="h")rows.sort(function(a,b){return String(expOf(b)).localeCompare(String(expOf(a)))});
+  var box=$("items");
+  if(!rows.length){box.innerHTML='<div class="empty">'+(filter==="h"?"履歴はありません":"依頼はありません")+'</div>';return}
+  box.innerHTML=rows.map(function(r){
+    var v=getV(r),sl=leftTxt(r),nw=isNew(r);
+    var cm=r.cmOffice?'<div class="meta">ケアマネ：'+esc(r.cmOffice)+(r.cmName?'／'+esc(r.cmName):'')+'</div>':"";
+    return '<button class="card kc'+(r.kind==="医療"?2:1)+(sl?' soon':'')+'" data-id="'+esc(r.id)+'"><div class="row"><span class="fac">部屋 '+esc(r.room)+(nw?' <span class="badge" style="background:#d62d2d;color:#fff">新着</span>':'')+'</span><span class="badge b'+v+'">'+VL[v]+'</span></div>'
+    +'<div class="meta">'+esc(r.date)+' '+tm(r.st)+'〜'+tm(r.en)+'</div>'
+    +'<div style="margin:4px 0">'+(r.kind?'<span class="badge '+(r.kind==="医療"?"k2":"k1")+'">'+esc(r.kind)+'</span>':"")+(r.tok?' <span class="badge tk">特指示</span>':"")+(sl?' <span class="badge tk" style="outline:2px solid var(--wn)">'+sl+'</span>':"")+(r.request?' '+esc(r.request):"")+'</div>'+(r.tok&&r.tokStart?'<div class="meta">特指示期間：'+esc(r.tokStart)+'〜'+esc(endOf(r.tokStart,r.tokN||1))+wdTxt(r)+'</div>':"")+cm+'</button>';
+  }).join("");
+}
+
+function setVac(v){vac=v;[].forEach.call($("vac").children,function(b){b.classList.toggle("on",+b.dataset.v===v)})}
+function setKind(k){kind=k;[].forEach.call($("kind").children,function(b){b.classList.toggle("on",b.dataset.k===k)})}
+function endOf(s,n){var d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+14*n-1);return d.toISOString().slice(0,10)}
+function tokShow(){var on=$("tok").checked;$("tokbox").style.display=on?"block":"none";if(!on)return;var s=$("tokStart").value;$("tokEnd").textContent=s?"期間："+s+" 〜 "+endOf(s,tokN)+"（"+tokN*2+"週間）":"開始日を選ぶと終了日が入ります"}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dayDiff(a,b){return Math.round((new Date(a+"T00:00:00Z")-new Date(b+"T00:00:00Z"))/864e5)}
+function leftTxt(r){if(!(r.tok&&r.tokStart))return"";var l=dayDiff(endOf(r.tokStart,r.tokN||1),today());if(l<0)return"期間終了";if(l>3)return"";return l===0?"今日で終了":"あと"+l+"日で終了"}
+function cutoff(n){var d=new Date();d.setDate(d.getDate()-(n||3));return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function expOf(r){return r.tok&&r.tokStart?endOf(r.tokStart,r.tokN||1):(r.date||"")}
+function isExp(r){var e=expOf(r);return !!e&&e<cutoff()}
+function sweep(){if(!db)return;var c=cutoff(30);Object.keys(msgs).forEach(function(k){msgs[k].forEach(function(m){if(m.exp&&m.exp<c){try{db.collection("messages").doc(m.id).delete().catch(function(){})}catch(x){}}})});all.forEach(function(r){var ex=expOf(r);if(ex&&ex<c){try{db.collection("requests").doc(r.id).delete().catch(function(){});if(canReply)db.collection("replies").doc(r.id).delete().catch(function(){})}catch(x){}}});
+  if(canReply)Object.keys(rep).forEach(function(k){var x=rep[k];if(x.exp&&x.exp<c){try{db.collection("replies").doc(k).delete().catch(function(){})}catch(y){}}})}
+var seen={},myName="";try{seen=JSON.parse(localStorage.getItem("akiseen")||"{}")}catch(e){}try{myName=localStorage.getItem("akiname")||""}catch(e){}
+function setSeen(id){seen[id]=Date.now();try{localStorage.setItem("akiseen",JSON.stringify(seen))}catch(e){}}
+function isNew(r){var s0=seen[r.id]||0,side=canReply?"reha":"fac",ms=msgs[r.id]||[];for(var i=0;i<ms.length;i++){if(ms[i].side!==side&&ms[i].ts>s0)return true}if(canReply)return (r.updated||0)>s0;var p=rep[r.id];return !!(p&&(p.updated||0)>s0)}
+function fmt(ts){var d=new Date(ts);return (d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2)}
+function renderChat(){
+  var box=$("chat");if(!cur||$("form").style.display!=="block"){box.style.display="none";return}
+  box.style.display="block";
+  var side=canReply?"reha":"fac",ms=msgs[cur.id]||[],el=$("msgs");el.innerHTML="";
+  if(!ms.length){var e0=document.createElement("div");e0.className="meta";e0.textContent="まだやり取りはありません";el.appendChild(e0)}
+  ms.forEach(function(m){var mine=m.side===side,w=document.createElement("div"),n=document.createElement("div"),b=document.createElement("div");
+    n.className="bn";n.style.textAlign=mine?"right":"left";n.textContent=(m.name||"")+(m.side==="reha"?"（リハ）":"（施設）")+" "+fmt(m.ts);
+    b.className="bub "+(mine?"me":"ot");b.textContent=m.text;w.appendChild(n);w.appendChild(b);el.appendChild(w)});
+  $("nameRow").style.display=myName?"none":"block";setSeen(cur.id);el.scrollTop=el.scrollHeight;
+}
+function sendMsg(){var t=$("msgIn").value.trim(),e=$("cerr");e.textContent="";if(!t||!cur||!db)return;
+  if(!myName){e.textContent="先にお名前を入れて「決定」を押してください";return}
+  if(t.length>500){e.textContent="500文字までです";return}
+  $("send").disabled=true;
+  db.collection("messages").add({rid:cur.id,side:canReply?"reha":"fac",name:myName,text:t,ts:Date.now(),exp:expOf(cur)}).then(function(){$("msgIn").value="";$("send").disabled=false},function(){$("send").disabled=false;e.textContent="送信できませんでした。"})}
+function vacOut(){var ds=collectDays(),ks=Object.keys(ds);if(cur&&tokDates(cur).length&&ks.length){return ks.every(function(k){return ds[k].ok===3})?3:1}return vac}
+function setDays(){[].forEach.call($("wdays").children,function(b){b.classList.toggle("on",tokDays.indexOf(+b.dataset.w)>=0)})}
+function wdTxt(r){var a=[1,2,3,4,5,6,0].filter(function(w){return r.tokDays&&r.tokDays.indexOf(w)>=0}).map(function(w){return WD[w]}).join("");return a?"（"+a+"）":""}
+function md(k){var p=k.split("-");return (+p[1])+"/"+(+p[2])}
+function tokDates(r){var out=[];if(!r||!r.tok||!r.tokStart||!(r.tokDays&&r.tokDays.length))return out;var d=new Date(r.tokStart+"T00:00:00Z"),n=14*(r.tokN||1);for(var i=0;i<n;i++){var w=d.getUTCDay();if(r.tokDays.indexOf(w)>=0)out.push({k:d.toISOString().slice(0,10),w:w});d.setUTCDate(d.getUTCDate()+1)}return out}
+function timeOpts(){var a="",b="";for(var m=540;m<=1080;m+=30){var t='<option value="'+m+'">'+tm(m)+'</option>';if(m<=1050)a+=t;if(m>=570)b+=t}return{a:a,b:b}}
+function buildRows(r,days){
+  var ds=tokDates(r),box=$("tokRows");
+  if(!ds.length){box.innerHTML="";box.style.display="none";return}
+  var o2=timeOpts();box.style.display="block";
+  box.innerHTML='<div class="sec">特指示の日ごとの返事</div><button type="button" class="btn" id="fillAll" style="width:100%;margin-bottom:10px">先頭の日と同じ内容を全日に入れる</button>'+ds.map(function(x){
+    return '<div class="card dayrow" data-k="'+x.k+'"><div class="row" style="margin-bottom:8px"><b>'+md(x.k)+'（'+WD[x.w]+'）</b><select class="dok" style="width:auto"><option value="1">対応可能</option><option value="3">対応不可</option></select></div><input class="dstaff" placeholder="担当者名"><div class="two"><select class="dst">'+o2.a+'</select><span>〜</span><select class="den">'+o2.b+'</select></div></div>'}).join("");
+  [].forEach.call(box.querySelectorAll(".dayrow"),function(el){var o=days[el.dataset.k]||{};
+    el.querySelector(".dok").value=o.ok||1;el.querySelector(".dstaff").value=o.staff||"";
+    el.querySelector(".dst").value=nm(o.st!=null?o.st:r.st);el.querySelector(".den").value=nm(o.en!=null?o.en:r.en)});
+  $("fillAll").onclick=function(){var rows=box.querySelectorAll(".dayrow"),f=rows[0];[].forEach.call(rows,function(el,i){if(!i)return;["dok","dstaff","dst","den"].forEach(function(c){el.querySelector("."+c).value=f.querySelector("."+c).value})})};
+}
+function collectDays(){var out={};[].forEach.call($("tokRows").querySelectorAll(".dayrow"),function(el){out[el.dataset.k]={ok:+el.querySelector(".dok").value,staff:el.querySelector(".dstaff").value.trim(),st:+el.querySelector(".dst").value,en:+el.querySelector(".den").value}});return out}
+function fillView(r,days){var box=$("rDays");box.innerHTML="";if(canReply||!r)return;tokDates(r).forEach(function(x){var o=days[x.k],d=document.createElement("div");d.className="meta";d.textContent=md(x.k)+"（"+WD[x.w]+"） "+(o?(o.ok===3?"対応不可":tm(o.st)+"〜"+tm(o.en)+(o.staff?"／担当："+o.staff:"")):"返事待ち");box.appendChild(d)})}
+function setEdit(on){editing=on;$("reqf").disabled=!on;$("editBtn").style.display=(cur&&!on)?"block":"none";$("save").style.display=(on||canReply)?"":"none";$("save").textContent=(cur&&!on)?"返事を保存":"保存";$("delrow").style.display=(cur&&on)?"flex":"none"}
+function bar(m){var b=$("bar");b.textContent=m;b.style.display="block"}
+function openForm(r){
+  cur=r||null;delArmed=false;$("del").textContent="この依頼を削除";$("err").textContent="";
+  $("ftitle").textContent=r?(canReply?"依頼の確認・返事":"依頼の確認"):"新規依頼";
+  F.forEach(function(k){$(k).value=r&&r[k]!=null?r[k]:""});
+  $("st").value=r?nm(r.st):600;$("en").value=r?nm(r.en):630;
+  if(!r)$("date").value=new Date().toISOString().slice(0,10);
+  var p=r?(rep[r.id]||{}):{};var v0=r?getV(r):0;setVac(v0);$("staff").value=p.staff||"";$("memo").value=p.memo||"";
+  $("rEdit").style.display=(canReply&&r)?"block":"none";$("rView").style.display=(!canReply&&r)?"block":"none";
+  $("rText").textContent=v0?VL[v0]+(p.staff?"／担当："+p.staff:"")+(p.memo?"／"+p.memo:""):"まだ返事はありません";
+  if(canReply&&r)buildRows(r,p.days||{});else $("tokRows").innerHTML="";
+  fillView(r,p.days||{});
+  var isT=!!(r&&tokDates(r).length);
+  $("rGen").style.display=isT?"none":"block";$("rText").style.display=isT?"none":"block";
+  $("rNote").textContent=isT?"日ごとの返事を保存すると「返信済み」になります。":"対応できるかを選ぶと「返信済み」になります。";
+  setKind(r&&r.kind?r.kind:"");$("tok").checked=!!(r&&r.tok);tokN=r&&r.tokN?r.tokN:1;tokDays=r&&r.tokDays?r.tokDays.slice():[];setDays();$("tokStart").value=r&&r.tokStart?r.tokStart:"";tokShow();
+  $("delrow").style.display=r?"flex":"none";
+  setEdit(!r);
+  show("form");renderChat();
+}
+
+function save(){
+  var e=$("err");e.textContent="";var reqOn=!cur||editing;
+  var need=[["room","部屋番号"],["date","希望日"]];
+  for(var i=0;reqOn&&i<need.length;i++){if(!$(need[i][0]).value.trim()){e.textContent=need[i][1]+"を入力してください";return}}
+  if(reqOn&&!kind){e.textContent="介護か医療を選んでください";return}
+  if(reqOn&&$("tok").checked&&!$("tokStart").value){e.textContent="特指示の開始日を選んでください";return}
+  var st=+$("st").value,en=+$("en").value;
+  if(reqOn&&en<=st){e.textContent="終了時刻は開始時刻より後にしてください";return}
+  if(canReply&&cur){var cd=collectDays();for(var k in cd){if(cd[k].en<=cd[k].st){e.textContent=md(k)+"の時間は、終了を開始より後にしてください";return}}}
+  if(!db){e.textContent="保存の準備ができていません。画面を開き直してください。";return}
+  var d={};F.forEach(function(k){d[k]=$(k).value.trim()});
+  d.st=st;d.en=en;d.kind=kind;d.tok=$("tok").checked;d.tokStart=d.tok?$("tokStart").value:"";d.tokN=d.tok?tokN:1;d.tokDays=d.tok?tokDays.slice():[];d.exp=expOf(d);d.tokEnd=d.tok?endOf(d.tokStart,tokN):"";d.updated=Date.now();
+  var ref=cur?db.collection("requests").doc(cur.id):db.collection("requests").doc();
+  $("save").disabled=true;
+  var ps=[];if(reqOn)ps.push(ref.set(d));
+  if(canReply&&cur)ps.push(db.collection("replies").doc(ref.id).set({vac:vacOut(),staff:$("staff").value.trim(),memo:$("memo").value.trim(),days:collectDays(),exp:expOf(d),updated:Date.now()}));
+  Promise.all(ps).then(function(){$("save").disabled=false;setSeen(ref.id);show("list")},function(){$("save").disabled=false;e.textContent="保存できませんでした。通信状況や閲覧権限を確認してください。"});
+}
+
+function del(){
+  if(!cur||!db)return;
+  if(!delArmed){delArmed=true;$("del").textContent="本当に削除する（もう一度押す）";return}
+  var dp=[db.collection("requests").doc(cur.id).delete()];(msgs[cur.id]||[]).forEach(function(m){dp.push(db.collection("messages").doc(m.id).delete().catch(function(){}))});
+  if(canReply)dp.push(db.collection("replies").doc(cur.id).delete());
+  Promise.all(dp).then(function(){show("list")},function(){$("err").textContent="削除できませんでした。"});
+}
+
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on")});t.classList.add("on");filter=t.dataset.f;render()}});
+window.addEventListener("error",function(e){bar("エラー: "+e.message)});
+$("items").onclick=function(ev){try{var c=ev.target.closest(".card");if(!c)return;var r=all.filter(function(x){return x.id===c.dataset.id})[0];if(!r){bar("依頼データが見つかりません。画面を開き直してください");return}openForm(r)}catch(x){bar("エラー: "+x.message)}};
+$("add").onclick=function(){openForm(null)};
+$("cancel").onclick=function(){show("list")};
+$("save").onclick=save;$("del").onclick=del;$("editBtn").onclick=function(){setEdit(true)};
+$("send").onclick=sendMsg;
+$("nameSave").onclick=function(){var v=$("nameIn").value.trim();if(!v)return;myName=v;try{localStorage.setItem("akiname",v)}catch(x){}renderChat()};
+$("tok").onchange=function(){if($("tok").checked&&!$("tokStart").value)$("tokStart").value=$("date").value;tokShow()};
+$("tokStart").oninput=tokShow;
+$("wdays").onclick=function(ev){var b=ev.target.closest("button");if(!b||$("reqf").disabled)return;var w=+b.dataset.w,i=tokDays.indexOf(w);if(i<0)tokDays.push(w);else tokDays.splice(i,1);setDays()};
+$("tokPlus").onclick=function(){if(tokN<12)tokN++;tokShow()};
+$("tokMinus").onclick=function(){if(tokN>1)tokN--;tokShow()};
+$("kind").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;setKind(b.dataset.k)};
+$("vac").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;var v=+b.dataset.v;setVac(vac===v?0:v)};
+
+$("items").innerHTML='<div class="empty">読み込み中…</div>';
+var timer=setTimeout(function(){if(!db)$("items").innerHTML='<div class="empty">データに接続できません。Claudeにログインした状態で、共有されたリンクから開いてください。</div>'},10000);
+Promise.all([claude.use("db"),claude.use("user")]).then(function(a){
+  if(!a[0])return;db=a[0];clearTimeout(timer);
+  var u=a[1];
+  return Promise.all([u&&u.isOwner?u.isOwner():false,u&&u.canEdit?u.canEdit():false]).then(function(r2){return r2[0]||r2[1]}).catch(function(){return false}).then(function(ok){
+    canReply=!!ok;
+    db.collection("messages").onSnapshot(function(snap){msgs={};snap.docs.forEach(function(x){var o=Object.assign({},x.data()||{});o.id=x.id;(msgs[o.rid]=msgs[o.rid]||[]).push(o)});Object.keys(msgs).forEach(function(k){msgs[k].sort(function(a,b){return a.ts-b.ts})});render();renderChat();sweep()},function(){});
+    db.collection("requests").onSnapshot(function(snap){
+      all=snap.docs.map(function(x){var o=Object.assign({},x.data()||{});o.id=x.id;return o});render();sweep();
+    },function(){$("items").innerHTML='<div class="empty">データを読み込めませんでした。</div>'});
+    db.collection("replies").onSnapshot(function(snap){
+      rep={};snap.docs.forEach(function(x){rep[x.id]=x.data()||{}});render();sweep();
+    },function(){});
+  });
+}).catch(function(){});
+})();
+</script>
+</body>
+</html>
